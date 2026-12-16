@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Skill-Building Workshop Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Community Skill-Building Workshop</h1>
+        <p>Registration & Progress Tracker</p>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Upcoming Workshops</h2>
+            <div id="workshop-list" class="grid"></div>
+        </section>
+
+        <section class="card">
+            <h2>Register for a Workshop</h2>
+            <form id="registration-form">
+                <div class="form-group">
+                    <label for="workshop-select">Select Workshop</label>
+                    <select id="workshop-select" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="participant-name">Full Name</label>
+                    <input type="text" id="participant-name" placeholder="e.g., Priya Patel" required>
+                </div>
+                <div class="form-group">
+                    <label for="participant-email">Email Address</label>
+                    <input type="email" id="participant-email" placeholder="e.g., priya@example.com" required>
+                </div>
+                <button type="submit" class="btn">Register Now</button>
+                <p id="form-message" class="message"></p>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Participant Tracker</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Participant</th>
+                            <th>Email</th>
+                            <th>Workshop</th>
+                            <th>Status</th>
+                            <th>Update Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tracker-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
