@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Host Dashboard - SkillBuild Community</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="brand">SkillBuild Host Portal</a>
+        <div class="nav-links">
+            <a href="register-workshop.html">Public Registration Page</a>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h2 id="host-title">Workshop Host Dashboard</h2>
+
+        <!-- Excel Sheet Direct Connection & Export Card -->
+        <section class="card">
+            <h3>Direct Excel / Spreadsheet Connection</h3>
+            <p>Download all your workshop registrations as an Excel file anytime, or paste a Google Sheets / Microsoft Power Automate Excel Webhook URL below so every new registration automatically adds a row to your live sheet.</p>
+            <div class="form-group">
+                <label>Live Excel / Google Sheets Webhook URL (Optional for Real-Time Row Sync)</label>
+                <input type="url" id="webhook-url" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec">
+            </div>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+                <button class="btn" onclick="saveWebhook()">Save Live Sheet Connection</button>
+                <a href="api/export_excel.php" class="btn btn-success">Download Live Excel Sheet (.xls)</a>
+            </div>
+            <p id="webhook-msg" class="message"></p>
+        </section>
+
+        <!-- Create New Workshop Card -->
+        <section class="card">
+            <h3>Host a New Workshop</h3>
+            <form id="create-workshop-form" class="grid">
+                <div class="form-group">
+                    <label>Workshop Title</label>
+                    <input type="text" id="ws-title" placeholder="e.g., Python Basics Bootcamp" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" id="ws-category" placeholder="e.g., Tech & Coding" required>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="ws-date" required>
+                </div>
+                <div class="form-group">
+                    <label>Max Seat Capacity</label>
+                    <input type="number" id="ws-capacity" min="1" value="25" required>
+                </div>
+                <div style="grid-column: 1 / -1;">
+                    <button type="submit" class="btn">Publish Workshop</button>
+                    <p id="ws-msg" class="message"></p>
+                </div>
+            </form>
+        </section>
+
+        <!-- My Hosted Workshops -->
+        <section class="card">
+            <h3>My Hosted Workshops</h3>
+            <div id="host-workshops-list" class="grid"></div>
+        </section>
+
+        <!-- Registered Participants Tracker -->
+        <section class="card">
+            <h3>Registered Participants (Synced with Excel)</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Workshop</th>
+                            <th>Participant</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Update Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody id="host-tracker-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        async function loadHostDashboard() {
+            const authRes = await fetch('api/auth.php?action=me');
+            const auth = await authRes.json();
+            if (!auth.logged_in || auth.user.role !== 'host') {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('host-title').textContent = `Host Dashboard — ${auth.user.name}`;
+            document.getElementById('webhook-url').value = auth.sheet_webhook_url || '';
+
+            const res = await fetch('api/workshops.php?scope=host');
+            const data = await res.json();
+
+            const wsList = document.getElementById('host-workshops-list');
+            wsList.innerHTML = (data.workshops || []).length === 0
+                ? '<p>You haven\'t created any workshops yet.</p>'
+                : data.workshops.map(ws => `
+                    <div class="workshop-item">
+                        <span class="badge">${ws.category}</span>
+                        <h4>${ws.title}</h4>
+                        <p><strong>Date:</strong> ${ws.date}<br><strong>Registered:</strong> ${ws.registered_count} / ${ws.capacity}</p>
+                    </div>
+                `).join('');
+
+            const tbody = document.getElementById('host-tracker-body');
+            const regs = data.registrations || [];
+            if (regs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">No participants registered for your workshops yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = regs.map(reg => `
+                <tr>
+                    <td>${reg.workshop_title}</td>
+                    <td>${reg.participant_name}</td>
+                    <td>${reg.email}</td>
+                    <td>${reg.phone}</td>
+                    <td><strong>${reg.status}</strong></td>
+                    <td>
+                        <select onchange="updateStatus('${reg.id}', this.value)">
+                            <option value="Registered" ${reg.status === 'Registered' ? 'selected' : ''}>Registered</option>
+                            <option value="Attended" ${reg.status === 'Attended' ? 'selected' : ''}>Attended</option>
+                            <option value="Completed" ${reg.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function saveWebhook() {
+            const msg = document.getElementById('webhook-msg');
+            const res = await fetch('api/auth.php?action=save_webhook', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sheet_webhook_url: document.getElementById('webhook-url').value })
+            });
+            const data = await res.json();
+            msg.style.color = data.success ? 'green' : 'red';
+            msg.textContent = data.message;
+        }
+
+        document.getElementById('create-workshop-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('ws-msg');
+            const res = await fetch('api/workshops.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: document.getElementById('ws-title').value,
+                    category: document.getElementById('ws-category').value,
+                    date: document.getElementById('ws-date').value,
+                    capacity: document.getElementById('ws-capacity').value
+                })
+            });
+            const data = await res.json();
+            msg.style.color = data.success ? 'green' : 'red';
+            msg.textContent = data.message;
+            if (data.success) {
+                document.getElementById('create-workshop-form').reset();
+                loadHostDashboard();
+            }
+        });
+
+        async function updateStatus(id, status) {
+            await fetch('api/update_status.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ registration_id: id, status })
+            });
+            loadHostDashboard();
+        }
+
+        async function logout() {
+            await fetch('api/auth.php?action=logout');
+            window.location.href = 'index.html';
+        }
+
+        loadHostDashboard();
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Participant Dashboard - SkillBuild Community</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="brand">SkillBuild Community</a>
+        <div class="nav-links">
+            <a href="register-workshop.html">+ Register for New Workshop</a>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h2 id="welcome-title">Participant Dashboard</h2>
+
+        <div class="stat-row">
+            <div class="stat-box">
+                <h3 id="stat-total">0</h3>
+                <span>Workshops Enrolled</span>
+            </div>
+            <div class="stat-box">
+                <h3 id="stat-completed">0</h3>
+                <span>Workshops Completed</span>
+            </div>
+        </div>
+
+        <section class="card">
+            <h2>My Enrolled Workshops & Progress</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Workshop Title</th>
+                            <th>Registered On</th>
+                            <th>Progress Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="my-workshops-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        async function loadParticipantDashboard() {
+            const authRes = await fetch('api/auth.php?action=me');
+            const auth = await authRes.json();
+            if (!auth.logged_in || auth.user.role !== 'participant') {
+                window.location.href = 'login.html';
+                return;
+            }
+            document.getElementById('welcome-title').textContent = `Welcome, ${auth.user.name}`;
+
+            const res = await fetch('api/workshops.php?scope=participant');
+            const data = await res.json();
+            const regs = data.registrations || [];
+
+            document.getElementById('stat-total').textContent = regs.length;
+            document.getElementById('stat-completed').textContent = regs.filter(r => r.status === 'Completed').length;
+
+            const tbody = document.getElementById('my-workshops-body');
+            if (regs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3">You have not registered for any workshops yet. <a href="register-workshop.html">Browse workshops</a>.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = regs.map(r => `
+                <tr>
+                    <td><strong>${r.workshop_title}</strong></td>
+                    <td>${r.registered_at}</td>
+                    <td><span class="badge">${r.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        async function logout() {
+            await fetch('api/auth.php?action=logout');
+            window.location.href = 'index.html';
+        }
+
+        loadParticipantDashboard();
+    </script>
+</body>
+</html>
