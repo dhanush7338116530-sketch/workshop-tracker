@@ -44,10 +44,11 @@
             <p id="webhook-msg" class="message"></p>
         </section>
 
-        <!-- Create New Workshop Card -->
+        <!-- Create / Edit Workshop Card -->
         <section class="card animate-in delay-2">
-            <h3>Host a New Workshop</h3>
+            <h3 id="ws-form-heading">Host a New Workshop</h3>
             <form id="create-workshop-form" class="grid">
+                <input type="hidden" id="edit-ws-id" value="">
                 <div class="form-group">
                     <label for="ws-title">Workshop Title</label>
                     <input type="text" id="ws-title" placeholder="e.g., Python Basics Bootcamp" required>
@@ -64,8 +65,11 @@
                     <label for="ws-capacity">Max Seat Capacity</label>
                     <input type="number" id="ws-capacity" min="1" value="25" required>
                 </div>
+                <div style="grid-column: 1 / -1; display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+                    <button type="submit" id="ws-submit-btn" class="btn">Publish Workshop</button>
+                    <button type="button" id="ws-cancel-btn" class="btn" style="display:none; background:#64748b;" onclick="resetWorkshopForm()">Cancel Edit</button>
+                </div>
                 <div style="grid-column: 1 / -1;">
-                    <button type="submit" class="btn">Publish Workshop</button>
                     <p id="ws-msg" class="message"></p>
                 </div>
             </form>
@@ -99,6 +103,8 @@
     </main>
 
     <script>
+        let hostWorkshops = [];
+
         async function loadHostDashboard() {
             const authRes = await fetch('api/auth.php?action=me');
             const auth = await authRes.json();
@@ -111,15 +117,20 @@
 
             const res = await fetch('api/workshops.php?scope=host');
             const data = await res.json();
+            hostWorkshops = data.workshops || [];
 
             const wsList = document.getElementById('host-workshops-list');
-            wsList.innerHTML = (data.workshops || []).length === 0
+            wsList.innerHTML = hostWorkshops.length === 0
                 ? '<p>You haven\'t created any workshops yet.</p>'
-                : data.workshops.map(ws => `
+                : hostWorkshops.map(ws => `
                     <div class="workshop-item">
                         <span class="badge">${ws.category}</span>
                         <h4>${ws.title}</h4>
                         <p><strong>Date:</strong> ${ws.date}<br><strong>Registered:</strong> ${ws.registered_count} / ${ws.capacity}</p>
+                        <div style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+                            <button type="button" class="btn" style="padding:0.4rem 0.85rem; font-size:0.85rem;" onclick="startEditWorkshop('${ws.id}')">Edit</button>
+                            <button type="button" class="btn" style="padding:0.4rem 0.85rem; font-size:0.85rem; background:#dc2626;" onclick="deleteWorkshop('${ws.id}')">Delete</button>
+                        </div>
                     </div>
                 `).join('');
 
@@ -148,6 +159,53 @@
             `).join('');
         }
 
+        function startEditWorkshop(id) {
+            const ws = hostWorkshops.find(w => w.id === id);
+            if (!ws) return;
+
+            document.getElementById('edit-ws-id').value = ws.id;
+            document.getElementById('ws-title').value = ws.title;
+            document.getElementById('ws-category').value = ws.category;
+            document.getElementById('ws-date').value = ws.date;
+            document.getElementById('ws-capacity').value = ws.capacity;
+
+            document.getElementById('ws-form-heading').textContent = 'Edit Workshop';
+            document.getElementById('ws-submit-btn').textContent = 'Save Changes';
+            document.getElementById('ws-cancel-btn').style.display = 'inline-block';
+            document.getElementById('ws-msg').textContent = '';
+
+            document.getElementById('ws-form-heading').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetWorkshopForm() {
+            document.getElementById('create-workshop-form').reset();
+            document.getElementById('edit-ws-id').value = '';
+            document.getElementById('ws-form-heading').textContent = 'Host a New Workshop';
+            document.getElementById('ws-submit-btn').textContent = 'Publish Workshop';
+            document.getElementById('ws-cancel-btn').style.display = 'none';
+        }
+
+        async function deleteWorkshop(id) {
+            if (!confirm('Delete this workshop and all its participant registrations?')) return;
+
+            const msg = document.getElementById('ws-msg');
+            const res = await fetch('api/workshops.php', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+            const data = await res.json();
+            msg.style.color = data.success ? 'green' : 'red';
+            msg.textContent = data.message;
+
+            if (data.success) {
+                if (document.getElementById('edit-ws-id').value === id) {
+                    resetWorkshopForm();
+                }
+                loadHostDashboard();
+            }
+        }
+
         async function saveWebhook() {
             const msg = document.getElementById('webhook-msg');
             const res = await fetch('api/auth.php?action=save_webhook', {
@@ -163,21 +221,29 @@
         document.getElementById('create-workshop-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const msg = document.getElementById('ws-msg');
+            const editId = document.getElementById('edit-ws-id').value;
+
+            const payload = {
+                title: document.getElementById('ws-title').value,
+                category: document.getElementById('ws-category').value,
+                date: document.getElementById('ws-date').value,
+                capacity: document.getElementById('ws-capacity').value
+            };
+
+            if (editId) {
+                payload.id = editId;
+            }
+
             const res = await fetch('api/workshops.php', {
-                method: 'POST',
+                method: editId ? 'PUT' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title: document.getElementById('ws-title').value,
-                    category: document.getElementById('ws-category').value,
-                    date: document.getElementById('ws-date').value,
-                    capacity: document.getElementById('ws-capacity').value
-                })
+                body: JSON.stringify(payload)
             });
             const data = await res.json();
             msg.style.color = data.success ? 'green' : 'red';
             msg.textContent = data.message;
             if (data.success) {
-                document.getElementById('create-workshop-form').reset();
+                resetWorkshopForm();
                 loadHostDashboard();
             }
         });
