@@ -279,3 +279,59 @@ body.bg-register {
         linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(79, 70, 229, 0.50)),
         url('images/register-bg.jpg');
 }
+/* Full-page dashboard background with gradient overlay (self-contained SVGs) */
+body[class*="bg-"] {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+body[class*="bg-"] .card {
+    background: rgba(255, 255, 255, 0.93);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* Home / Landing: workshop network & growth nodes */
+body.bg-home {
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.80), rgba(2, 132, 199, 0.58)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'%3E%3Cdefs%3E%3Cpattern id='g' width='60' height='60' patternUnits='userSpaceOnUse'%3E%3Cpath d='M60 0H0v60' fill='none' stroke='%2393c5fd' stroke-opacity='0.14' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='1200' height='700' fill='%230f172a'/%3E%3Crect width='1200' height='700' fill='url(%23g)'/%3E%3Ccircle cx='180' cy='210' r='110' fill='%2338bdf8' fill-opacity='0.18'/%3E%3Ccircle cx='980' cy='480' r='160' fill='%2334d399' fill-opacity='0.16'/%3E%3Cpath d='M160 520L360 390L560 440L790 250L1020 190' fill='none' stroke='%2360a5fa' stroke-opacity='0.45' stroke-width='4'/%3E%3Ccircle cx='160' cy='520' r='9' fill='%2338bdf8'/%3E%3Ccircle cx='360' cy='390' r='9' fill='%2334d399'/%3E%3Ccircle cx='560' cy='440' r='9' fill='%2360a5fa'/%3E%3Ccircle cx='790' cy='250' r='9' fill='%2334d399'/%3E%3Ccircle cx='1020' cy='190' r='11' fill='%23ffffff'/%3E%3C/svg%3E");
+}
+
+/* Login: clean security shield & panel grid */
+body.bg-login {
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.84), rgba(30, 41, 59, 0.70)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'%3E%3Crect width='1200' height='700' fill='%230f172a'/%3E%3Ccircle cx='600' cy='350' r='260' fill='none' stroke='%2360a5fa' stroke-opacity='0.16' stroke-width='2'/%3E%3Ccircle cx='600' cy='350' r='190' fill='none' stroke='%2334d399' stroke-opacity='0.18' stroke-width='2' stroke-dasharray='10 10'/%3E%3Crect x='140' y='140' width='220' height='140' rx='14' fill='%231e293b' fill-opacity='0.75' stroke='%2360a5fa' stroke-opacity='0.3'/%3E%3Crect x='840' y='420' width='220' height='140' rx='14' fill='%231e293b' fill-opacity='0.75' stroke='%2334d399' stroke-opacity='0.3'/%3E%3C/svg%3E");
+}
+
+/* Signup: rising skill cards & onboarding motif */
+body.bg-signup {
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(5, 150, 105, 0.52)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'%3E%3Crect width='1200' height='700' fill='%230f172a'/%3E%3Crect x='110' y='410' width='170' height='190' rx='16' fill='%2334d399' fill-opacity='0.16' stroke='%2334d399' stroke-opacity='0.35'/%3E%3Crect x='330' y='320' width='170' height='280' rx='16' fill='%2338bdf8' fill-opacity='0.16' stroke='%2338bdf8' stroke-opacity='0.35'/%3E%3Crect x='550' y='230' width='170' height='370' rx='16' fill='%2334d399' fill-opacity='0.18' stroke='%2334d399' stroke-opacity='0.4'/%3E%3Crect x='770' y='150' width='170' height='450' rx='16' fill='%2360a5fa' fill-opacity='0.16' stroke='%2360a5fa' stroke-opacity='0.35'/%3E%3Ccircle cx='1030' cy='160' r='80' fill='%2334d399' fill-opacity='0.22'/%3E%3C/svg%3E");
+}
+
+/* Host Dashboard: analytics bars, spreadsheet rows & management cards */
+body.bg-host {
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.80), rgba(29, 78, 216, 0.54)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'%3E%3Crect width='1200' height='700' fill='%230f172a'/%3E%3Crect x='70' y='90' width='320' height='190' rx='14' fill='%231e293b' fill-opacity='0.8' stroke='%2360a5fa' stroke-opacity='0.35'/%3E%3Crect x='110' y='200' width='34' height='50' rx='6' fill='%2338bdf8' fill-opacity='0.65'/%3E%3Crect x='164' y='165' width='34' height='85' rx='6' fill='%2334d399' fill-opacity='0.7'/%3E%3Crect x='218' y='140' width='34' height='110' rx='6' fill='%2360a5fa' fill-opacity='0.7'/%3E%3Crect x='272' y='118' width='34' height='132' rx='6' fill='%2334d399' fill-opacity='0.8'/%3E%3Crect x='780' y='380' width='350' height='220' rx='14' fill='%231e293b' fill-opacity='0.8' stroke='%2334d399' stroke-opacity='0.35'/%3E%3Cline x1='810' y1='430' x2='1100' y2='430' stroke='%2393c5fd' stroke-opacity='0.35' stroke-width='8' stroke-linecap='round'/%3E%3Cline x1='810' y1='475' x2='1040' y2='475' stroke='%2334d399' stroke-opacity='0.45' stroke-width='8' stroke-linecap='round'/%3E%3Cline x1='810' y1='520' x2='980' y2='520' stroke='%2360a5fa' stroke-opacity='0.45' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* Participant Dashboard: progress rings & milestone tracks */
+body.bg-participant {
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(14, 116, 144, 0.56)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'%3E%3Crect width='1200' height='700' fill='%230f172a'/%3E%3Ccircle cx='210' cy='210' r='110' fill='none' stroke='%2338bdf8' stroke-opacity='0.22' stroke-width='20'/%3E%3Ccircle cx='210' cy='210' r='110' fill='none' stroke='%2334d399' stroke-opacity='0.6' stroke-width='20' stroke-dasharray='460 691' stroke-linecap='round'/%3E%3Ccircle cx='980' cy='500' r='125' fill='none' stroke='%2360a5fa' stroke-opacity='0.2' stroke-width='18'/%3E%3Ccircle cx='980' cy='500' r='125' fill='none' stroke='%2338bdf8' stroke-opacity='0.55' stroke-width='18' stroke-dasharray='520 785' stroke-linecap='round'/%3E%3Crect x='430' y='520' width='340' height='22' rx='11' fill='%23ffffff' fill-opacity='0.14'/%3E%3Crect x='430' y='520' width='240' height='22' rx='11' fill='%2334d399' fill-opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* Public Registration Page: calendar grid & seat-ticket motif */
+body.bg-register {
+    background-image:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.76), rgba(79, 70, 229, 0.54)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='700' viewBox='0 0 1200 700'%3E%3Crect width='1200' height='700' fill='%230f172a'/%3E%3Crect x='120' y='130' width='260' height='210' rx='18' fill='%231e293b' fill-opacity='0.78' stroke='%23818cf8' stroke-opacity='0.45' stroke-width='2'/%3E%3Crect x='120' y='130' width='260' height='52' rx='18' fill='%236366f1' fill-opacity='0.55'/%3E%3Ccircle cx='180' cy='230' r='12' fill='%2334d399' fill-opacity='0.75'/%3E%3Ccircle cx='250' cy='230' r='12' fill='%2393c5fd' fill-opacity='0.45'/%3E%3Ccircle cx='320' cy='230' r='12' fill='%2393c5fd' fill-opacity='0.45'/%3E%3Ccircle cx='180' cy='285' r='12' fill='%2393c5fd' fill-opacity='0.45'/%3E%3Ccircle cx='250' cy='285' r='12' fill='%2334d399' fill-opacity='0.75'/%3E%3Ccircle cx='320' cy='285' r='12' fill='%2393c5fd' fill-opacity='0.45'/%3E%3Ccircle cx='960' cy='260' r='170' fill='%236366f1' fill-opacity='0.18'/%3E%3C/svg%3E");
+}
