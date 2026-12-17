@@ -206,3 +206,13 @@ th { background: #f8fafc; font-weight: 600; }
 .stat-box { background: #fff; border-left: 4px solid #2563eb; padding: 1.25rem; border-radius: 10px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); transition: transform 0.2s; }
 .stat-box:hover { transform: translateY(-3px); }
 .stat-box h3 { margin: 0; font-size: 1.8rem; color: #1e3a8a; }
+.btn.danger { background: #dc2626; }
+.btn.danger:hover { background: #b91c1c; }
+.action-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn.secondary { background: #64748b; }
+.btn.secondary:hover { background: #475569; }
