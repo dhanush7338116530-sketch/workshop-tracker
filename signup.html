@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Account — SkillBuild Community</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="brand">SkillBuild Community</a>
+        <div class="nav-links">
+            <a href="login.html" class="btn-nav">Already Registered? Login</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="auth-split animate-in">
+            <div class="auth-visual">
+                <svg class="float-svg" width="220" height="170" viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Workshop signup illustration">
+                    <circle cx="110" cy="85" r="70" fill="rgba(255,255,255,0.08)"/>
+                    <rect x="45" y="40" width="130" height="90" rx="12" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>
+                    <circle cx="85" cy="76" r="14" fill="#34d399"/>
+                    <path d="M64 112C64 101 73 95 85 95C97 95 106 101 106 112" fill="#34d399"/>
+                    <rect x="118" y="65" width="42" height="8" rx="4" fill="#60a5fa"/>
+                    <rect x="118" y="82" width="32" height="8" rx="4" fill="rgba(255,255,255,0.45)"/>
+                    <rect x="118" y="99" width="42" height="8" rx="4" fill="#38bdf8"/>
+                </svg>
+                <h2>Join the Community</h2>
+                <p>Create your account once as a Participant or Workshop Host to start learning and tracking progress.</p>
+            </div>
+
+            <div class="auth-form-pane">
+                <h2 style="margin-top:0;">Create Your Account</h2>
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label>Select Your Role</label>
+                        <div class="role-grid">
+                            <div class="role-option active" id="role-participant" onclick="selectRole('participant')">Participant</div>
+                            <div class="role-option" id="role-host" onclick="selectRole('host')">Admin / Host</div>
+                        </div>
+                        <input type="hidden" id="role" value="participant">
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="name" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="email" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" placeholder="Create a password" required>
+                    </div>
+                    <button type="submit" class="btn" style="width:100%;">Register & Continue</button>
+                    <p id="signup-msg" class="message"></p>
+                </form>
+
+                <p style="text-align:center; margin-top:1.25rem; font-size:0.95rem;">
+                    Already registered? <a href="login.html" style="color:#2563eb; font-weight:600;">Login here</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function selectRole(role) {
+            document.getElementById('role').value = role;
+            document.getElementById('role-participant').classList.toggle('active', role === 'participant');
+            document.getElementById('role-host').classList.toggle('active', role === 'host');
+        }
+
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msg = document.getElementById('signup-msg');
+            const res = await fetch('api/auth.php?action=signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    password: document.getElementById('password').value,
+                    role: document.getElementById('role').value
+                })
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                localStorage.setItem('skillbuild_registered', 'true');
+                window.location.href = data.user.role === 'host'
+                    ? 'host-dashboard.html'
+                    : 'participant-dashboard.html';
+            } else {
+                msg.style.color = 'red';
+                msg.textContent = data.message;
+            }
+        });
+    </script>
+</body>
+</html>

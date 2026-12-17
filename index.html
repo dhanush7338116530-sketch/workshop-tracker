@@ -3,78 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Community Skill-Building Workshop Platform</title>
+    <title>SkillBuild Community — Welcome</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <a href="index.html" class="brand">SkillBuild Community</a>
-        <div class="nav-links" id="nav-links">
-            <a href="register-workshop.html">Browse & Register</a>
-            <a href="login.html" class="btn-nav">Login / Sign Up</a>
-        </div>
-    </nav>
+    <main class="landing-screen">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
 
-    <section class="hero">
-        <h1>Learn Practical Skills. Empower Your Community.</h1>
-        <p>Join hands-on local workshops led by community mentors, or host your own sessions and track participant progress in real time.</p>
-        <div class="hero-actions">
-            <a href="register-workshop.html" class="btn btn-outline">Explore & Register for Workshops</a>
-            <a href="login.html" class="btn">Host or Track Progress</a>
-        </div>
-    </section>
+        <div class="landing-inner">
+            <span class="tagline-pill animate-in">COMMUNITY SKILL-BUILDING PLATFORM</span>
+            <h1 class="landing-title">Learn Together. Grow Together. Track Every Step</h1>
+            <p class="landing-sub animate-in delay-1">
+                Hands-on workshops, real-time attendance tracking, and seamless spreadsheet sync for community hosts and learners.
+            </p>
 
-    <main class="container">
-        <div class="grid">
-            <div class="card">
-                <h3>For Participants</h3>
-                <p>Browse upcoming workshops, reserve your seat in seconds, and track your attendance and completion milestones from your personal dashboard.</p>
-                <a href="login.html" class="btn">Open Participant Portal</a>
+            <!-- Custom Animated SVG Illustration -->
+            <div class="animate-in delay-2">
+                <svg class="float-svg" width="280" height="175" viewBox="0 0 280 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Community learning and progress illustration">
+                    <rect x="20" y="25" width="240" height="130" rx="16" fill="rgba(255,255,255,0.08)" stroke="rgba(147,197,253,0.45)" stroke-width="2"/>
+                    <rect x="42" y="50" width="90" height="10" rx="5" fill="#60a5fa"/>
+                    <rect x="42" y="70" width="130" height="8" rx="4" fill="rgba(255,255,255,0.35)"/>
+                    <rect x="42" y="96" width="38" height="38" rx="8" fill="#34d399"/>
+                    <rect x="92" y="84" width="38" height="50" rx="8" fill="#38bdf8"/>
+                    <rect x="142" y="70" width="38" height="64" rx="8" fill="#60a5fa"/>
+                    <circle cx="215" cy="70" r="22" fill="#2563eb" stroke="#93c5fd" stroke-width="3"/>
+                    <path d="M206 70L212 76L224 63" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="195" y="106" width="42" height="8" rx="4" fill="rgba(255,255,255,0.45)"/>
+                    <rect x="195" y="122" width="30" height="8" rx="4" fill="#34d399"/>
+                </svg>
             </div>
-            <div class="card">
-                <h3>For Workshop Hosts</h3>
-                <p>Publish new skill-building sessions, monitor live registrations, mark completion status, and sync attendee forms directly to your Excel spreadsheet.</p>
-                <a href="login.html" class="btn btn-success">Open Host Dashboard</a>
-            </div>
-        </div>
 
-        <section class="card">
-            <h2>Featured Upcoming Workshops</h2>
-            <div id="featured-list" class="grid"></div>
-        </section>
+            <div class="animate-in delay-3" style="margin-top: 1.5rem;">
+                <button class="btn btn-light" onclick="goNext()">Continue Now →</button>
+            </div>
+
+            <div class="landing-progress-wrap">
+                <div class="landing-progress-bar"></div>
+            </div>
+            <p id="redirect-note" style="font-size: 0.88rem; color: #94a3b8; margin: 0;">Preparing your experience...</p>
+        </div>
     </main>
 
     <script>
-        fetch('api/auth.php?action=me').then(r => r.json()).then(data => {
-            if (data.logged_in) {
-                const dash = data.user.role === 'host' ? 'host-dashboard.html' : 'participant-dashboard.html';
-                document.getElementById('nav-links').innerHTML = `
-                    <a href="register-workshop.html">Register for Workshops</a>
-                    <a href="${dash}" class="btn-nav">My Dashboard (${data.user.name})</a>
-                `;
-            }
-        });
+        let destination = 'signup.html';
 
-        fetch('api/workshops.php?scope=all').then(r => r.json()).then(data => {
-            const list = document.getElementById('featured-list');
-            const items = (data.workshops || []).slice(0, 3);
-            if (items.length === 0) {
-                list.innerHTML = '<p>No workshops scheduled yet. Log in as a Host to create the first one!</p>';
-                return;
+        async function determineDestination() {
+            // 1. If already logged in, send straight to role dashboard
+            try {
+                const res = await fetch('api/auth.php?action=me');
+                const data = await res.json();
+                if (data.logged_in) {
+                    destination = data.user.role === 'host'
+                        ? 'host-dashboard.html'
+                        : 'participant-dashboard.html';
+                    document.getElementById('redirect-note').textContent = 'Welcome back! Opening your dashboard...';
+                    return;
+                }
+            } catch (e) {}
+
+            // 2. If already registered on this browser, go directly to Login
+            if (localStorage.getItem('skillbuild_registered') === 'true') {
+                destination = 'login.html';
+                document.getElementById('redirect-note').textContent = 'Welcome back! Redirecting to Login...';
+            } else {
+                destination = 'signup.html';
+                document.getElementById('redirect-note').textContent = 'Redirecting to Registration...';
             }
-            items.forEach(ws => {
-                list.innerHTML += `
-                    <div class="workshop-item">
-                        <div>
-                            <span class="badge">${ws.category}</span>
-                            <h3>${ws.title}</h3>
-                            <p><strong>Host:</strong> ${ws.instructor}<br><strong>Date:</strong> ${ws.date}</p>
-                        </div>
-                        <a href="register-workshop.html" class="btn">Reserve Seat</a>
-                    </div>
-                `;
-            });
-        });
+        }
+
+        function goNext() {
+            window.location.href = destination;
+        }
+
+        determineDestination();
+        setTimeout(goNext, 3500);
     </script>
 </body>
 </html>

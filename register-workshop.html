@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register for Workshops - SkillBuild Community</title>
+    <title>Register for Workshops — SkillBuild Community</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,34 +11,48 @@
         <a href="index.html" class="brand">SkillBuild Community</a>
         <div class="nav-links" id="nav-links">
             <a href="index.html">Home</a>
-            <a href="login.html" class="btn-nav">Login / Sign Up</a>
+            <a href="login.html">Login</a>
+            <a href="signup.html" class="btn-nav">Sign Up</a>
         </div>
     </nav>
 
     <main class="container">
-        <section class="card">
+        <div class="page-banner animate-in">
+            <div>
+                <h2>Explore & Register for Workshops</h2>
+                <p>Pick a skill-building session below and reserve your seat in seconds.</p>
+            </div>
+            <svg class="float-svg" width="110" height="72" viewBox="0 0 110 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Workshop catalog illustration">
+                <rect x="6" y="10" width="98" height="54" rx="10" fill="rgba(255,255,255,0.16)" stroke="#bfdbfe" stroke-width="2"/>
+                <rect x="20" y="26" width="44" height="7" rx="3.5" fill="#fff"/>
+                <rect x="20" y="40" width="28" height="7" rx="3.5" fill="#34d399"/>
+                <circle cx="82" cy="37" r="11" fill="#38bdf8"/>
+            </svg>
+        </div>
+
+        <section class="card animate-in delay-1">
             <h2>Available Community Workshops</h2>
             <p>Select a workshop below to reserve your seat. Your registration is instantly sent to the workshop host.</p>
             <div id="workshop-cards" class="grid"></div>
         </section>
 
-        <section class="card" id="reg-section">
+        <section class="card animate-in delay-2" id="reg-section">
             <h2>Workshop Registration Form</h2>
             <form id="registration-form">
                 <div class="form-group">
-                    <label>Choose Workshop</label>
+                    <label for="workshop-select">Choose Workshop</label>
                     <select id="workshop-select" required></select>
                 </div>
                 <div class="form-group">
-                    <label>Participant Full Name</label>
-                    <input type="text" id="participant-name" required>
+                    <label for="participant-name">Participant Full Name</label>
+                    <input type="text" id="participant-name" placeholder="Enter your full name" required>
                 </div>
                 <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="participant-email" required>
+                    <label for="participant-email">Email Address</label>
+                    <input type="email" id="participant-email" placeholder="you@example.com" required>
                 </div>
                 <div class="form-group">
-                    <label>Phone Number</label>
+                    <label for="participant-phone">Phone Number</label>
                     <input type="tel" id="participant-phone" placeholder="e.g., +91 9876543210" required>
                 </div>
                 <button type="submit" class="btn">Complete Registration</button>
@@ -71,7 +85,13 @@
             cards.innerHTML = '';
             select.innerHTML = '<option value="">-- Select a Workshop --</option>';
 
-            (data.workshops || []).forEach(ws => {
+            const workshops = data.workshops || [];
+            if (workshops.length === 0) {
+                cards.innerHTML = '<p>No workshops scheduled yet. Check back soon!</p>';
+                return;
+            }
+
+            workshops.forEach(ws => {
                 const seatsLeft = ws.capacity - ws.registered_count;
                 cards.innerHTML += `
                     <div class="workshop-item">
